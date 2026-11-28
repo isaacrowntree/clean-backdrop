@@ -54,7 +54,10 @@ def to_b64(img_bgr):
 
 
 def find_file(filename):
-    for root in ["/mnt/c/Users", "/mnt/d/Photos", "/mnt/d", "/mnt/e"]:
+    home = os.path.expanduser("~")
+    roots = [os.path.join(home, "Pictures"), os.path.join(home, "Desktop"), os.path.join(home, "Downloads"),
+             "/mnt/c/Users", "/mnt/d/Photos", "/mnt/d", "/mnt/e"]  # macOS/Linux homes, then WSL drives
+    for root in roots:
         if not os.path.isdir(root):
             continue
         try:
@@ -413,7 +416,7 @@ def _segmenter():
     return _SEGMENTER[0]
 
 
-def serve(host='0.0.0.0', port=5000):
+def serve(host='127.0.0.1', port=5000):
     print("\n  Clean Backdrop")
     print(f"  http://localhost:{port}\n")
     app.run(host=host, port=port, debug=False)

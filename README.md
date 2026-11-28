@@ -118,7 +118,7 @@ dependencies (torch, diffusers) aren't installed by the package.
 
 ## Requirements
 
-- Python 3.10–3.13
+- Python 3.11–3.13
 - NVIDIA GPU with CUDA (fastest), or any Mac/PC on the CPU
 - cuDNN 9 (for GPU-accelerated segmentation via `onnxruntime-gpu`)
 - ~928MB for birefnet-portrait model (downloaded on first run)

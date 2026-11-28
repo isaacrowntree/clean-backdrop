@@ -347,7 +347,7 @@ def build_parser():
     pr.add_argument("--no-warm", action="store_true", help="don't compile the model for Core ML/CUDA")
 
     w = sub.add_parser("web", help="the local web UI (same as python app.py)")
-    w.add_argument("--host", default="0.0.0.0")
+    w.add_argument("--host", default="127.0.0.1", help="interface to listen on (default: this machine only; the UI reads local files, so never expose it)")
     w.add_argument("--port", type=int, default=5000)
 
     sub.add_parser("batch", help="the batch script (same as python batch.py)", add_help=False)
