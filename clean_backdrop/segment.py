@@ -2,8 +2,13 @@
 
 Devices, picked automatically (CLEAN_BACKDROP_DEVICE=cuda|coreml|cpu forces one):
 - cuda:   NVIDIA GPU through onnxruntime-gpu (Windows/Linux). Without cuDNN it falls back to CPU.
-- coreml: Apple silicon through ONNX Runtime's Core ML execution provider (macOS).
-- cpu:    everywhere.
+- cpu:    everywhere; on Apple silicon this is the Mac route (ONNX Runtime's CPU kernels use NEON).
+- coreml: ONNX Runtime's Core ML execution provider. Measured on Apple silicon with ONNX Runtime 1.32
+          (README "Apple silicon"): the ML Program format fails to compile birefnet-portrait after
+          ~15 minutes ("Conv: Required param 'pad' is missing"), and the NeuralNetwork format compiles in
+          ~1 minute but runs 3-40x slower than the CPU (most of the graph falls back, with copies in
+          between). Its masks match the CPU's to within 4 levels. So it is never picked automatically and
+          not listed as available; CLEAN_BACKDROP_DEVICE=coreml tries it.
 
 The model file lives where rembg keeps it (REMBG_HOME / U2NET_HOME / ~/.rembg), so a copy rembg
 downloaded before is reused, and one downloaded here is what rembg finds.
@@ -147,12 +152,13 @@ def available():
             devs.append("cuda")
         else:
             note = "No NVIDIA GPU found: segmentation runs on the CPU."
-    if sys.platform == "darwin" and "CoreMLExecutionProvider" in provs:
-        devs.append("coreml")
+    if (sys.platform == "darwin" and "CoreMLExecutionProvider" in provs
+            and os.getenv("CLEAN_BACKDROP_DEVICE", "").strip().lower() == "coreml"):
+        devs.append("coreml")  # only on request: slower than the CPU for this model (see above)
     if "CPUExecutionProvider" in provs:
         devs.append("cpu")
-    if sys.platform == "darwin" and "coreml" not in devs:
-        note = "Core ML isn't available in this ONNX Runtime: segmentation runs on the CPU."
+    if sys.platform == "darwin" and not note:
+        note = "On a Mac segmentation runs on the CPU (about 10 s a photo on Apple silicon); Core ML is slower for this model."
     return devs, note
 
 
@@ -186,9 +192,9 @@ def ort_providers(device):
         os.makedirs(coreml_cache_dir(), exist_ok=True)
         return [
             ("CoreMLExecutionProvider", {
-                # ML Program on the GPU in float32: the CPU path's pixels within a level or two.
-                # The Neural Engine computes in float16 and moves the mask edge further.
-                "ModelFormat": "MLProgram",
+                # NeuralNetwork format on CPU+GPU: compiles (ML Program doesn't, for this model) and its
+                # masks are within 4 levels of the CPU's; slower than the CPU though (module docstring).
+                "ModelFormat": "NeuralNetwork",
                 "MLComputeUnits": "CPUAndGPU",
                 "ModelCacheDirectory": coreml_cache_dir(),
             }),

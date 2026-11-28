@@ -114,7 +114,7 @@ def describe():
         "presets": PRESETS,
         "preview": {"supported": True, "max_edge": PREVIEW_MAX_EDGE, "format": "jpg"},
         "hardware": {
-            "uses": ["cuda", "coreml", "cpu"],
+            "uses": ["cuda", "cpu"],
             "available": devs,
             "selected": segment.pick_device(),
             "note": note if devs else (note or "No ONNX Runtime device is usable on this machine."),

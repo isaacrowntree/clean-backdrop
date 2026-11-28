@@ -2,6 +2,9 @@ Run clean-backdrop on a single image file.
 
 Arguments: $ARGUMENTS should be a path to an image file (Windows or WSL path).
 
+Shortcut: if the `clean-backdrop` command is installed, `clean-backdrop run --out <input folder>/cleaned <INPUT_PATH>`
+does the same (it names the output `<name>_clean.<ext>`); otherwise:
+
 Steps:
 1. Convert the path to WSL format if it's a Windows path (e.g. D:\foo\bar -> /mnt/d/foo/bar)
 2. Run the following Python script via Bash, substituting the resolved WSL input path and output path (input folder + /cleaned/ + filename):
