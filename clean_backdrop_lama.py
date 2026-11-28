@@ -1,5 +1,15 @@
 #!/usr/bin/env python3
 """
+LEGACY (v2) - NOT the clean-backdrop pipeline. Kept for reference only.
+
+This was clean_backdrop.py: the LaMa (+ optional Stable Diffusion) inpainting version. v3
+(commit 387a45e, "Drop LaMa, add frequency separation") replaced it with shadow lift +
+frequency separation in app.py, and batch.py, the web UI, the /clean command and the
+`clean-backdrop` CLI all use that v3 path (clean_backdrop/core.py). Nothing imports this file.
+It needs torch (and diffusers for --sd), which the package does not install:
+    pip install torch diffusers && python clean_backdrop_lama.py input.jpg
+
+Original description:
 Clean Backdrop - AI studio background retouching tool.
 
 Detects and heals wrinkles, scuffs, dust, and cast shadows on studio backdrops
@@ -9,7 +19,7 @@ Works with both seamless paper backdrops and wall+floor setups.
 Optionally uses Stable Diffusion for removing large foreign objects (--sd flag).
 
 Usage:
-    python clean_backdrop.py input.jpg [output.jpg] [--preview] [--sensitivity N] [--sd]
+    python clean_backdrop_lama.py input.jpg [output.jpg] [--preview] [--sensitivity N] [--sd]
 """
 
 import argparse

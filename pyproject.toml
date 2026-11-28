@@ -1,0 +1,49 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "clean-backdrop"
+dynamic = ["version"]
+description = "Removes shadows, seams and marks from studio backdrops while keeping the subject (shadow lift + frequency separation)."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10,<3.14"
+authors = [{ name = "Isaac Rowntree" }]
+dependencies = [
+    "numpy>=1.24",
+    "opencv-python-headless>=4.8",
+    "Pillow>=11.0",
+    "rembg>=2.0.88",
+    "flask>=3.0",
+    # Segmentation runtime: the GPU build where NVIDIA cards are common (it runs on the CPU too),
+    # the standard build (with Core ML on macOS) elsewhere.
+    "onnxruntime>=1.20; sys_platform == 'darwin' or (platform_machine != 'x86_64' and platform_machine != 'AMD64')",
+    "onnxruntime-gpu>=1.20; sys_platform != 'darwin' and (platform_machine == 'x86_64' or platform_machine == 'AMD64')",
+]
+
+[project.optional-dependencies]
+# CUDA and cuDNN from PyPI, so no system cuDNN setup is needed: uv tool install "clean-backdrop[cuda] @ git+…"
+cuda = ["onnxruntime-gpu[cuda,cudnn]>=1.21; sys_platform != 'darwin'"]
+test = ["pytest>=8"]
+
+[project.scripts]
+clean-backdrop = "clean_backdrop.cli:entry"
+
+[project.urls]
+Homepage = "https://github.com/isaacrowntree/clean-backdrop"
+
+[tool.hatch.version]
+path = "clean_backdrop/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["clean_backdrop"]
+
+[tool.hatch.build.targets.sdist]
+include = ["clean_backdrop", "tests", "app.py", "batch.py", "README.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]
+markers = ["model: needs the birefnet-portrait model (~973 MB); skipped when it isn't downloaded"]
